@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>The Exhibition Hall — Abdelaziz Mohey</title>
+<style>
+@font-face{font-family:Anton;src:url(../fonts/anton-400-latin.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Oswald;src:url(../fonts/oswald-500-latin.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Oswald;src:url(../fonts/oswald-600-latin.woff2) format("woff2");font-weight:600}
+@font-face{font-family:Inter;src:url(../fonts/inter-400-latin.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(../fonts/inter-500-latin.woff2) format("woff2");font-weight:500}
+:root{
+  --bg:#06060c; --panel:#0b0b14; --line:#1c1c2a;
+  --cyan:#22d3ee; --blue:#3b82f6; --purple:#a78bfa;
+  --white:#f2f4f8; --slate:#9aa0ae;
+  --grad:linear-gradient(100deg,var(--cyan),var(--blue) 45%,var(--purple));
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:Inter,system-ui,sans-serif}
+#stage{position:fixed;inset:0;display:block;touch-action:none}
+a{color:inherit;text-decoration:none}
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;
+  background:radial-gradient(900px 600px at 50% 30%,rgba(59,130,246,.12),transparent 70%),var(--bg);transition:opacity .9s ease,visibility .9s}
+#intro.gone{opacity:0;visibility:hidden}
+.kicker{font:500 12px/1 Oswald;letter-spacing:.34em;text-transform:uppercase;color:var(--cyan)}
+#intro h1{font-family:Anton;font-size:clamp(44px,8vw,96px);letter-spacing:.02em;line-height:.98;text-transform:uppercase}
+#intro h1 i{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#intro p{max-width:520px;color:var(--slate);font-size:15px;line-height:1.7;padding:0 24px}
+#enter{font:600 13px/1 Oswald;letter-spacing:.28em;text-transform:uppercase;color:var(--white);cursor:pointer;
+  border:1px solid rgba(34,211,238,.45);border-radius:99px;padding:17px 42px;background:rgba(34,211,238,.08);transition:.25s}
+#enter:hover{background:rgba(34,211,238,.2);box-shadow:0 0 26px rgba(34,211,238,.35)}
+#loadline{font:500 11px/1 Oswald;letter-spacing:.3em;text-transform:uppercase;color:var(--slate)}
+
+/* ---------- HUD ---------- */
+.hud{position:fixed;z-index:30;transition:opacity .6s}
+#intro:not(.gone)~.hud{opacity:0;pointer-events:none}
+#brand{top:22px;left:26px;display:flex;align-items:center;gap:14px}
+#brand .mono{font-family:Anton;font-size:22px;letter-spacing:.04em}
+#brand .mono i{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#back{top:26px;right:26px;font:500 11px/1 Oswald;letter-spacing:.24em;text-transform:uppercase;color:var(--slate);
+  border:1px solid var(--line);border-radius:99px;padding:11px 18px;background:rgba(11,11,20,.7);backdrop-filter:blur(6px)}
+#back:hover{color:var(--cyan);border-color:rgba(34,211,238,.45)}
+#bayname{bottom:64px;left:0;right:0;text-align:center;pointer-events:none}
+#bayname b{display:inline-block;font:600 13px/1 Oswald;letter-spacing:.3em;text-transform:uppercase;color:var(--white);
+  border:1px solid var(--line);border-radius:99px;padding:12px 24px;background:rgba(11,11,20,.72);backdrop-filter:blur(6px)}
+#hint{bottom:26px;left:0;right:0;text-align:center;pointer-events:none}
+#hint span{font:500 10px/1 Oswald;letter-spacing:.26em;text-transform:uppercase;color:var(--slate);opacity:.8}
+#bar{bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,.06)}
+#bar i{display:block;height:100%;width:0;background:var(--grad);box-shadow:0 0 12px rgba(34,211,238,.6)}
+
+/* ---------- lightbox ---------- */
+#light{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;
+  background:rgba(4,4,10,.92);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:.35s}
+#light.on{opacity:1;visibility:visible}
+#light img{max-width:min(1100px,92vw);max-height:76vh;border-radius:10px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#light b{font:600 13px/1 Oswald;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan)}
+#light span{font:500 10px/1 Oswald;letter-spacing:.26em;text-transform:uppercase;color:var(--slate)}
+#nofx{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--slate);font-size:15px;line-height:1.8}
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="intro">
+  <div class="kicker">Abdelaziz Mohey · 3D Booth Design</div>
+  <h1>The Exhibition<br><i>Hall</i></h1>
+  <p>Every booth in one place. Walk the hall — five real client projects hang on these walls: IBEX International, Ceva, Rival Pharm, POVET Trade and GALAXY.</p>
+  <button id="enter" type="button">Enter the hall</button>
+  <div id="loadline">Loading 0%</div>
+</div>
+
+<div class="hud" id="brand"><span class="mono">A<i>·</i>M</span></div>
+<a class="hud" id="back" href="../">← Full portfolio</a>
+<div class="hud" id="bayname"><b id="baytext">The Exhibition Hall</b></div>
+<div class="hud" id="hint"><span>Scroll or drag to walk · click a frame to enlarge</span></div>
+<div class="hud" id="bar"><i id="barfill"></i></div>
+
+<div id="light"><b id="lighttitle"></b><img id="lightimg" alt=""><span>Click anywhere to close</span></div>
+<div id="nofx"><div>This experience needs WebGL.<br>Please open it in a current browser (Chrome, Edge, Safari, Firefox).</div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ================= data ================= */
+const BAYS=[
+ {name:'IBEX International',sub:'Pharma exhibition booth',imgs:['ibex-1','ibex-2','ibex-3','ibex-4']},
+ {name:'Ceva',sub:'Animal health exhibition booth',imgs:['ceva-3','ceva-4','ceva-1','ceva-2']},
+ {name:'Rival Pharm',sub:'Pharma exhibition booth',imgs:['rival-1','rival-2']},
+ {name:'POVET Trade',sub:'Veterinary products booth',imgs:['povet-1','povet-2']},
+ {name:'GALAXY',sub:'Exhibition booth',imgs:['galaxy-1','galaxy-2']},
+];
+const BAY_GAP=16, FIRST_Z=-12, HALL_W=14, HALL_H=7;
+const START_Z=8, END_Z=FIRST_Z-(BAYS.length-1)*BAY_GAP-14;
+const ACCENT=0x22d3ee, ACCENT2=0x3b82f6, PURPLE=0xa78bfa;
+
+/* ================= boot ================= */
+const canvas=document.getElementById('stage');
+let renderer;
+try{
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+}catch(e){
+  document.getElementById('nofx').style.display='flex';
+  document.getElementById('intro').style.display='none';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.22;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x06060c);
+scene.fog=new THREE.Fog(0x06060c,14,58);
+
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,140);
+camera.position.set(0,1.75,START_Z);
+
+scene.add(new THREE.AmbientLight(0x93a7c8,.85));
+const hemi=new THREE.HemisphereLight(0x3d4c6e,0x101018,.85); scene.add(hemi);
+for(let z=START_Z-4; z>END_Z-4; z-=13){
+  const pl=new THREE.PointLight(0xaec6f8,14,22,1.8);
+  pl.position.set(0,5.4,z); scene.add(pl);
+}
+
+/* ================= helpers ================= */
+function canvasTex(w,h,draw){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+  return t;
+}
+function plate(w,h,color,emissive,ei){
+  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshStandardMaterial({color,emissive:emissive||0x000000,emissiveIntensity:ei||0,roughness:.85,metalness:.15}));
+}
+
+/* ================= hall shell ================= */
+const LEN=START_Z-END_Z+30, MID_Z=(START_Z+END_Z)/2-6;
+{
+  // floor
+  const floorTex=canvasTex(1024,1024,(g,w,h)=>{
+    g.fillStyle='#08080f'; g.fillRect(0,0,w,h);
+    g.strokeStyle='rgba(120,140,180,.10)'; g.lineWidth=2;
+    for(let i=0;i<=8;i++){g.beginPath();g.moveTo(i*w/8,0);g.lineTo(i*w/8,h);g.stroke();
+      g.beginPath();g.moveTo(0,i*h/8);g.lineTo(w,i*h/8);g.stroke();}
+  });
+  floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping; floorTex.repeat.set(3,LEN/14);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(HALL_W,LEN),
+    new THREE.MeshStandardMaterial({map:floorTex,color:0xffffff,roughness:.32,metalness:.55}));
+  floor.rotation.x=-Math.PI/2; floor.position.set(0,0,MID_Z); scene.add(floor);
+
+  // ceiling
+  const ceil=plate(HALL_W,LEN,0x0a0a14,0,0);
+  ceil.rotation.x=Math.PI/2; ceil.position.set(0,HALL_H,MID_Z); scene.add(ceil);
+
+  // walls
+  const wallTex=canvasTex(1024,1024,(g,w,h)=>{
+    g.fillStyle='#0b0b15'; g.fillRect(0,0,w,h);
+    g.strokeStyle='rgba(120,140,190,.08)'; g.lineWidth=3;
+    for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*w/4,0);g.lineTo(i*w/4,h);g.stroke();}
+    g.strokeStyle='rgba(120,140,190,.05)';
+    g.beginPath();g.moveTo(0,h*.72);g.lineTo(w,h*.72);g.stroke();
+  });
+  wallTex.wrapS=wallTex.wrapT=THREE.RepeatWrapping; wallTex.repeat.set(LEN/14,1);
+  for(const s of[-1,1]){
+    const wall=new THREE.Mesh(new THREE.PlaneGeometry(LEN,HALL_H),
+      new THREE.MeshStandardMaterial({map:wallTex,roughness:.9,metalness:.1}));
+    wall.position.set(s*HALL_W/2,HALL_H/2,MID_Z);
+    wall.rotation.y=s>0?-Math.PI/2:Math.PI/2;
+    scene.add(wall);
+  }
+  // end wall + entrance wall
+  const endT=canvasTex(2048,1024,(g,w,h)=>{
+    g.fillStyle='#0b0b15'; g.fillRect(0,0,w,h);
+    const gr=g.createLinearGradient(0,0,w,0);
+    gr.addColorStop(0,'#22d3ee'); gr.addColorStop(.5,'#3b82f6'); gr.addColorStop(1,'#a78bfa');
+    g.textAlign='center'; g.fillStyle=gr;
+    g.font='900 150px Arial'; g.fillText('ABDELAZIZ MOHEY',w/2,h/2-40);
+    g.fillStyle='#9aa0ae'; g.font='600 52px Arial';
+    g.fillText('GRAPHIC DESIGNER · 3D BOOTH VISUALIZATION',w/2,h/2+60);
+    g.font='500 40px Arial'; g.fillStyle='#5b6474';
+    g.fillText('3ds Max · V-Ray · Corona · Photoshop · Illustrator',w/2,h/2+140);
+  });
+  const end=new THREE.Mesh(new THREE.PlaneGeometry(HALL_W,HALL_H),
+    new THREE.MeshStandardMaterial({map:endT,emissive:0xffffff,emissiveMap:endT,emissiveIntensity:.55,roughness:.9}));
+  end.position.set(0,HALL_H/2,END_Z-8); scene.add(end);
+  const ent=plate(HALL_W,HALL_H,0x0b0b15); ent.rotation.y=Math.PI; ent.position.set(0,HALL_H/2,START_Z+10); scene.add(ent);
+
+  // ceiling light strips
+  for(let z=START_Z-2; z>END_Z-6; z-=7){
+    const strip=new THREE.Mesh(new THREE.BoxGeometry(HALL_W*.42,.06,.5),
+      new THREE.MeshStandardMaterial({color:0x111122,emissive:0xbfd8ff,emissiveIntensity:1.25}));
+    strip.position.set(0,HALL_H-.04,z); scene.add(strip);
+  }
+  // floor edge neon lines
+  for(const s of[-1,1]){
+    const line=new THREE.Mesh(new THREE.BoxGeometry(.06,.03,LEN),
+      new THREE.MeshStandardMaterial({color:0x061018,emissive:s>0?ACCENT:PURPLE,emissiveIntensity:1.4}));
+    line.position.set(s*(HALL_W/2-.5),.015,MID_Z); scene.add(line);
+  }
+}
+
+/* dust particles */
+{
+  const N=350,pos=new Float32Array(N*3);
+  for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*HALL_W*.9;pos[i*3+1]=Math.random()*HALL_H;pos[i*3+2]=START_Z-Math.random()*LEN;}
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0x6688aa,size:.035,transparent:true,opacity:.35}));
+  scene.add(pts);
+}
+
+/* ================= exhibits ================= */
+const manager=new THREE.LoadingManager();
+const loader=new THREE.TextureLoader(manager);
+const frames=[];
+const spotTargets=[];
+
+BAYS.forEach((bay,bi)=>{
+  const zC=FIRST_Z-bi*BAY_GAP, side=bi%2===0?-1:1, x=side*(HALL_W/2-.18);
+  const group=new THREE.Group(); scene.add(group);
+
+  // nameplate
+  const plateTex=canvasTex(2048,320,(g,w,h)=>{
+    g.fillStyle='rgba(8,8,16,.92)'; g.fillRect(0,0,w,h);
+    g.strokeStyle='rgba(34,211,238,.55)'; g.lineWidth=5; g.strokeRect(8,8,w-16,h-16);
+    const gr=g.createLinearGradient(0,0,w,0);
+    gr.addColorStop(0,'#22d3ee'); gr.addColorStop(.55,'#3b82f6'); gr.addColorStop(1,'#a78bfa');
+    g.textAlign='center'; g.fillStyle=gr; g.font='900 128px Arial';
+    g.fillText(bay.name.toUpperCase(),w/2,h/2-8);
+    g.fillStyle='#9aa0ae'; g.font='500 52px Arial';
+    g.fillText(bay.sub,w/2,h/2+96);
+  });
+  const plateM=new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.32),
+    new THREE.MeshStandardMaterial({map:plateTex,emissive:0xffffff,emissiveMap:plateTex,emissiveIntensity:.7,transparent:true}));
+  plateM.position.set(x,5.1,zC); plateM.rotation.y=side>0?-Math.PI/2:Math.PI/2;
+  group.add(plateM);
+
+  // frames
+  const n=bay.imgs.length, span=Math.min(3.6,(12.6/n));
+  const totalW=(n-1)*span;
+  bay.imgs.forEach((img,i)=>{
+    const z=zC+totalW/2-i*span;
+    const tex=loader.load(`img/${img}.jpg`,t=>{
+      const a=t.image.width/t.image.height;
+      const fw=Math.min(3.05,2.35*a), fh=fw/a;
+      art.scale.set(fw/3.05,fh/2.35,1);
+      back.scale.set((fw+.34)/3.4,(fh+.34)/2.7,1);
+      art.position.y=back.position.y=glow.position.y=2.62;
+      cap.position.y=2.62-fh/2-.42;
+    });
+    tex.colorSpace=THREE.SRGBColorSpace;
+
+    const back=plate(3.4,2.7,0xf2f4f8); // white matte
+    back.position.set(x,2.62,z); back.rotation.y=side>0?-Math.PI/2:Math.PI/2;
+    group.add(back);
+
+    const art=new THREE.Mesh(new THREE.PlaneGeometry(3.05,2.35),
+      new THREE.MeshStandardMaterial({map:tex,roughness:.75,metalness:.05}));
+    art.position.set(x-side*.19,2.62,z); art.rotation.y=side>0?-Math.PI/2:Math.PI/2;
+    art.userData={bay:bay.name,sub:bay.sub,src:`img/${img}.jpg`};
+    group.add(art); frames.push(art);
+
+    const glow=new THREE.Mesh(new THREE.PlaneGeometry(3.5,2.8),
+      new THREE.MeshBasicMaterial({color:ACCENT,transparent:true,opacity:.16,blending:THREE.AdditiveBlending}));
+    glow.position.set(x-side*.12,2.62,z); glow.rotation.y=side>0?-Math.PI/2:Math.PI/2;
+    group.add(glow);
+
+    const capT=canvasTex(1024,120,(g,w,h)=>{
+      g.fillStyle='rgba(8,8,16,.9)'; g.fillRect(0,0,w,h);
+      g.textAlign='center'; g.fillStyle='#22d3ee'; g.font='600 52px Arial';
+      g.fillText(`${bay.name.toUpperCase()} · ${i+1}/${n}`,w/2,h/2+18);
+    });
+    const cap=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.23),
+      new THREE.MeshStandardMaterial({map:capT,emissive:0xffffff,emissiveMap:capT,emissiveIntensity:.6,transparent:true}));
+    cap.position.set(x-side*.1,1.2,z); cap.rotation.y=side>0?-Math.PI/2:Math.PI/2;
+    group.add(cap);
+  });
+
+  // bay spotlight
+  const spot=new THREE.SpotLight(0xcfe6ff,90,18,.62,.5,1.5);
+  spot.position.set(-side*2.4,5.6,zC);
+  const tgt=new THREE.Object3D(); tgt.position.set(side*HALL_W/2,2.4,zC);
+  scene.add(tgt); spot.target=tgt; scene.add(spot);
+  spotTargets.push(spot);
+});
+
+/* ================= movement ================= */
+let target=0, current=0;
+const params=new URLSearchParams(location.search);
+if(params.has('p')){target=current=parseFloat(params.get('p'))||0;}
+let dragging=false,lastY=0,moved=0;
+
+addEventListener('wheel',e=>{target=THREE.MathUtils.clamp(target+e.deltaY*0.00042,0,1);},{passive:true});
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowRight')target=Math.min(1,target+.06);
+  if(e.key==='ArrowUp'||e.key==='ArrowLeft')target=Math.max(0,target-.06);
+  if(e.key==='Escape')light.classList.remove('on');
+});
+canvas.addEventListener('pointerdown',e=>{dragging=true;lastY=e.clientY;moved=0;});
+addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const dy=e.clientY-lastY; lastY=e.clientY; moved+=Math.abs(dy);
+  target=THREE.MathUtils.clamp(target+dy*0.0011,0,1);
+});
+addEventListener('pointerup',e=>{
+  if(dragging&&moved<6)pick(e.clientX,e.clientY);
+  dragging=false;
+});
+
+/* click to enlarge */
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+const light=document.getElementById('light'),lightImg=document.getElementById('lightimg'),lightTitle=document.getElementById('lighttitle');
+function pick(cx,cy){
+  mouse.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);
+  ray.setFromCamera(mouse,camera);
+  const hit=ray.intersectObjects(frames)[0];
+  if(hit){lightImg.src=hit.object.userData.src;lightTitle.textContent=hit.object.userData.bay+' — '+hit.object.userData.sub;light.classList.add('on');}
+}
+light.addEventListener('click',()=>light.classList.remove('on'));
+
+/* bay label */
+const baytext=document.getElementById('baytext'),barfill=document.getElementById('barfill');
+let lastBay='';
+function updateHUD(camZ){
+  let label='The Exhibition Hall';
+  BAYS.forEach((bay,bi)=>{const zC=FIRST_Z-bi*BAY_GAP;
+    if(camZ<zC+BAY_GAP*.62&&camZ>zC-BAY_GAP*.62)label=bay.name;});
+  if(camZ<END_Z+8)label='Thanks for walking the hall';
+  if(label!==lastBay){baytext.textContent=label;lastBay=label;}
+  barfill.style.width=(current*100).toFixed(1)+'%';
+}
+
+/* ================= loop ================= */
+const clock=new THREE.Clock();
+function tick(){
+  requestAnimationFrame(tick);
+  const t=clock.getElapsedTime();
+  current+=(target-current)*.075;
+  const z=THREE.MathUtils.lerp(START_Z,END_Z,current);
+  const sway=Math.sin(z*.22)*.55;
+  camera.position.set(sway,1.75+Math.sin(t*.8)*.02,z);
+  // glance toward the nearest bay
+  let lookX=0,near=1e9;
+  BAYS.forEach((bay,bi)=>{const zC=FIRST_Z-bi*BAY_GAP,d=Math.abs(z-zC);
+    if(d<near){near=d;lookX=(bi%2===0?-1:1)*THREE.MathUtils.clamp(1-d/(BAY_GAP*.7),0,1)*3.4;}});
+  camera.lookAt(lookX*.9,1.62,z-9);
+  updateHUD(z);
+  renderer.render(scene,camera);
+}
+tick();
+
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+/* ================= loading / intro ================= */
+const loadline=document.getElementById('loadline');
+manager.onProgress=(u,d,total)=>{loadline.textContent=`Loading ${Math.round(d/total*100)}%`;};
+manager.onLoad=()=>{loadline.textContent='Ready';};
+document.getElementById('enter').addEventListener('click',()=>{
+  document.getElementById('intro').classList.add('gone');
+});
+if(params.has('p'))document.getElementById('intro').classList.add('gone');
+</script>
+</body>
+</html>

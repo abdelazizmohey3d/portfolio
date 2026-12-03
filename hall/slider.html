@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Hall — Abdelaziz Mohey | Exhibition Booths</title>
+<style>
+@font-face{font-family:Anton;src:url(../fonts/anton-400-latin.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Oswald;src:url(../fonts/oswald-500-latin.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Oswald;src:url(../fonts/oswald-600-latin.woff2) format("woff2");font-weight:600}
+@font-face{font-family:Inter;src:url(../fonts/inter-400-latin.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(../fonts/inter-500-latin.woff2) format("woff2");font-weight:500}
+:root{
+  --ink:#0b0e14; --white:#f4f6fb; --accent:#4d7cff; --accent2:#00e0b8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--white);font-family:Inter,system-ui,sans-serif}
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 100% at 50% 0%,#101828 0%,#07090f 70%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;
+  transition:opacity .7s ease, visibility .7s}
+#intro.gone{opacity:0;visibility:hidden}
+#intro .kicker{font-family:Oswald;font-size:13px;letter-spacing:.42em;text-transform:uppercase;color:var(--accent2)}
+#intro h1{font-family:Anton;font-size:clamp(44px,8vw,96px);letter-spacing:.02em;line-height:.98;text-transform:uppercase}
+#intro p{max-width:520px;color:#9aa6bd;font-size:15px;line-height:1.6}
+#enter{font-family:Oswald;font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:var(--white);
+  background:transparent;border:1px solid rgba(244,246,251,.35);padding:14px 38px;cursor:pointer;border-radius:2px;
+  transition:.25s}
+#enter:hover{background:var(--white);color:var(--ink)}
+
+/* ---------- stage ---------- */
+#stage{position:fixed;inset:0}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease,transform 1.15s cubic-bezier(.22,.7,.2,1);cursor:pointer;overflow:hidden;will-change:transform,opacity}
+.slide.active{opacity:1;z-index:2}
+.slide.active .fit{animation:kb 18s ease-out forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
+#plate.swap .name{animation:rise .8s cubic-bezier(.22,.7,.2,1)}
+#plate.swap .sub{animation:rise .8s .08s cubic-bezier(.22,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.slide .fill{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.55)}
+.slide .fit{position:absolute;inset:0;background-size:cover;background-position:center}
+@media (orientation: portrait){
+  .slide .fit{background-size:120% auto;background-repeat:no-repeat;background-position:center 42%}
+}
+/* click hint */
+#hint{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:5;pointer-events:none;
+  font-family:Oswald;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#fff;
+  background:rgba(8,10,16,.55);backdrop-filter:blur(6px);padding:8px 18px;border-radius:20px;border:1px solid rgba(255,255,255,.14);
+  animation:pulse 2.6s infinite}
+@keyframes pulse{0%,100%{opacity:.85}50%{opacity:.45}}
+
+/* ---------- chrome ---------- */
+#brand{position:absolute;top:20px;left:24px;z-index:10;display:flex;flex-direction:column;gap:2px;pointer-events:none}
+#brand .mono{font-family:Anton;font-size:20px;letter-spacing:.04em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+#brand .role{font-family:Oswald;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:#dce4f5;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#toplink{position:absolute;top:24px;right:24px;z-index:10;font-family:Oswald;font-size:12px;letter-spacing:.24em;text-transform:uppercase;
+  color:#fff;text-decoration:none;background:rgba(8,10,16,.55);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);
+  padding:9px 18px;border-radius:20px;transition:.25s}
+#toplink:hover{background:#fff;color:var(--ink)}
+
+/* nameplate */
+#plate{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:6;text-align:center;pointer-events:none}
+#plate .name{font-family:Anton;font-size:clamp(26px,4.4vw,44px);letter-spacing:.03em;text-transform:uppercase;color:#fff;
+  text-shadow:0 3px 18px rgba(0,0,0,.65)}
+#plate .sub{font-family:Oswald;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#e8edf8;text-shadow:0 1px 8px rgba(0,0,0,.7);margin-top:4px}
+
+/* arrows */
+.arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:8;width:52px;height:52px;border-radius:50%;
+  background:rgba(8,10,16,.55);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);color:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.25s;font-size:20px;user-select:none}
+.arrow:hover{background:#fff;color:var(--ink)}
+#prev{left:18px}#next{right:18px}
+
+/* dots */
+#dots{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:8;display:flex;gap:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer;transition:.25s}
+.dot.on{background:#fff;transform:scale(1.3)}
+
+/* counter */
+#count{position:absolute;right:26px;bottom:20px;z-index:8;font-family:Oswald;font-size:12px;letter-spacing:.2em;color:#fff;
+  text-shadow:0 1px 8px rgba(0,0,0,.7)}
+
+/* ---------- gallery ---------- */
+#gal{position:fixed;inset:0;z-index:50;background:rgba(5,7,11,.96);display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transition:.35s}
+#gal.open{opacity:1;visibility:visible}
+#galhead{display:flex;align-items:center;justify-content:space-between;padding:16px 22px}
+#galhead .t{font-family:Anton;font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+#galhead .t small{font-family:Oswald;font-size:11px;letter-spacing:.3em;color:#8b96ad;display:block;margin-top:2px}
+#gclose{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;width:42px;height:42px;border-radius:50%;
+  font-size:17px;cursor:pointer;transition:.25s}
+#gclose:hover{background:#fff;color:var(--ink)}
+#galbody{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;padding:0 70px}
+#gimg{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 18px 60px rgba(0,0,0,.6);border-radius:4px}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.25s}
+.gnav:hover{background:#fff;color:var(--ink)}
+#gprev{left:14px}#gnext{right:14px}
+#gthumbs{display:flex;gap:10px;justify-content:center;padding:14px 18px 20px;overflow-x:auto}
+.gth{width:84px;height:60px;object-fit:cover;border-radius:4px;cursor:pointer;opacity:.45;border:2px solid transparent;transition:.25s;flex:0 0 auto}
+.gth.on{opacity:1;border-color:var(--accent2)}
+
+@media (max-width:640px){
+  #brand .mono{font-size:16px}
+  #galbody{padding:0 8px}
+  .gnav{display:none}
+  #hint{bottom:132px}
+  #plate{bottom:56px}
+  .arrow{width:44px;height:44px}
+}
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <div class="kicker">Abdelaziz Mohey — Exhibition Design</div>
+  <h1>The Hall</h1>
+  <p>Five booth projects, one exhibition hall. Walk the floor, stop at a booth, and open its full project.</p>
+  <button id="enter">Enter the hall</button>
+</div>
+
+<div id="stage" aria-label="Exhibition hall"></div>
+<div id="hint">Tap the booth to open the project</div>
+
+<div id="brand">
+  <span class="mono">ABDELAZIZ MOHEY</span>
+  <span class="role">3D Exhibition Designer</span>
+</div>
+<a id="toplink" href="../">Full portfolio</a>
+
+<div id="plate">
+  <div class="name" id="pname"></div>
+  <div class="sub" id="psub"></div>
+</div>
+
+<div class="arrow" id="prev" aria-label="Previous booth">&#8592;</div>
+<div class="arrow" id="next" aria-label="Next booth">&#8594;</div>
+<div id="dots"></div>
+<div id="count"></div>
+
+<div id="gal">
+  <div id="galhead">
+    <div class="t"><span id="gtitle"></span><small id="gsub"></small></div>
+    <button id="gclose" aria-label="Close">&#10005;</button>
+  </div>
+  <div id="galbody">
+    <div class="gnav" id="gprev">&#8592;</div>
+    <img id="gimg" alt="Booth render">
+    <div class="gnav" id="gnext">&#8594;</div>
+  </div>
+  <div id="gthumbs"></div>
+</div>
+
+<script>
+const BOOTHS = [
+  {key:'ibex',   name:'IBEX International', sub:'Pharma exhibition booth',          imgs:['ibex-2','ibex-3','ibex-4']},
+  {key:'ceva',   name:'Ceva',               sub:'Animal health exhibition booth',   imgs:['ceva-3','ceva-4','ceva-2']},
+  {key:'rival',  name:'Rival Pharm',        sub:'Pharma exhibition booth',          imgs:['rival-2']},
+  {key:'povet',  name:'POVET Trade',        sub:'Veterinary products booth',        imgs:['povet-2']},
+  {key:'galaxy', name:'GALAXY',             sub:'Exhibition booth',                 imgs:['galaxy-1']},
+];
+
+const stage = document.getElementById('stage');
+const slides = BOOTHS.map((b,i)=>{
+  const d = document.createElement('div');
+  d.className = 'slide';
+  const url = `img/heroes/hall-${b.key}.jpg`;
+  const fill = document.createElement('div');
+  fill.className='fill'; fill.style.backgroundImage=`url(${url})`;
+  const fit = document.createElement('div');
+  fit.className='fit'; fit.style.backgroundImage=`url(${url})`;
+  d.appendChild(fill); d.appendChild(fit);
+  d.addEventListener('click', ()=>{ if(!swiped) openGal(i); });
+  stage.appendChild(d);
+  return d;
+});
+
+const dotsEl = document.getElementById('dots');
+BOOTHS.forEach((b,i)=>{
+  const dot = document.createElement('div');
+  dot.className='dot';
+  dot.addEventListener('click', e=>{e.stopPropagation();go(i)});
+  dotsEl.appendChild(dot);
+});
+
+let cur = -1;
+function go(i,dir){
+  const n=BOOTHS.length, prev=cur;
+  cur = (i+n)%n;
+  if(dir===undefined) dir = cur>=prev?1:-1;
+  slides.forEach((s,k)=>{
+    if(k===cur){
+      if(prev>=0 && prev!==cur){
+        s.style.transition='none';
+        s.style.transform=`translateX(${dir*10}%) scale(.88)`;
+        void s.offsetWidth;
+        s.style.transition='';
+      }
+      s.style.transform='';
+      s.classList.add('active');
+    } else if(k===prev){
+      s.classList.remove('active');
+      s.style.transform=`translateX(${-dir*10}%) scale(1.2)`;
+      setTimeout(()=>{ if(!s.classList.contains('active')){ s.style.transition='none'; s.style.transform=''; void s.offsetWidth; s.style.transition=''; } },1300);
+    } else s.classList.remove('active');
+  });
+  document.querySelectorAll('.dot').forEach((d,k)=>d.classList.toggle('on', k===cur));
+  document.getElementById('pname').textContent = BOOTHS[cur].name;
+  document.getElementById('psub').textContent = BOOTHS[cur].sub;
+  document.getElementById('count').textContent = (cur+1)+' / '+BOOTHS.length;
+  const pl=document.getElementById('plate'); pl.classList.remove('swap'); void pl.offsetWidth; pl.classList.add('swap');
+}
+document.getElementById('prev').addEventListener('click', e=>{e.stopPropagation();go(cur-1,-1)});
+document.getElementById('next').addEventListener('click', e=>{e.stopPropagation();go(cur+1,1)});
+
+/* swipe */
+let tx=null, swiped=false;
+stage.addEventListener('touchstart', e=>{tx=e.touches[0].clientX;swiped=false},{passive:true});
+stage.addEventListener('touchmove', e=>{
+  if(tx!==null && Math.abs(e.touches[0].clientX-tx)>48) swiped=true;
+},{passive:true});
+stage.addEventListener('touchend', e=>{
+  if(tx===null) return;
+  const dx = e.changedTouches[0].clientX - tx;
+  if(Math.abs(dx)>48){ go(cur + (dx<0?1:-1), dx<0?1:-1); swiped=true; setTimeout(()=>swiped=false,350); }
+  tx=null;
+},{passive:true});
+
+/* keyboard */
+addEventListener('keydown', e=>{
+  if(gal.classList.contains('open')){
+    if(e.key==='Escape') closeGal();
+    if(e.key==='ArrowRight') gGo(gi+1);
+    if(e.key==='ArrowLeft') gGo(gi-1);
+    return;
+  }
+  if(e.key==='ArrowRight') go(cur+1,1);
+  if(e.key==='ArrowLeft') go(cur-1,-1);
+  if(e.key==='Enter') openGal(cur);
+});
+
+/* gallery */
+const gal = document.getElementById('gal');
+let gItems=[], gi=0;
+function openGal(bi){
+  const b = BOOTHS[bi];
+  gItems = b.imgs.map((n,k)=>({src:`img/${n}.jpg`, label:`${b.name} — render ${k+1}`}));
+  if(b.uni) gItems.push({src:`img/${b.uni}.jpg`, label:'Same booth placed in a shared hall setting'});
+  document.getElementById('gtitle').textContent = b.name;
+  document.getElementById('gsub').textContent = b.sub + ' — original renders';
+  const th = document.getElementById('gthumbs');
+  th.innerHTML='';
+  gItems.forEach((it,k)=>{
+    const t = document.createElement('img');
+    t.src = it.src; t.className='gth'; t.alt=it.label;
+    t.addEventListener('click', ()=>gGo(k));
+    th.appendChild(t);
+  });
+  gal.classList.add('open');
+  gGo(0);
+}
+function gGo(k){
+  gi = (k+gItems.length)%gItems.length;
+  document.getElementById('gimg').src = gItems[gi].src;
+  document.getElementById('gimg').alt = gItems[gi].label;
+  document.querySelectorAll('.gth').forEach((t,i)=>t.classList.toggle('on', i===gi));
+}
+function closeGal(){ gal.classList.remove('open'); }
+document.getElementById('gclose').addEventListener('click', closeGal);
+document.getElementById('gprev').addEventListener('click', ()=>gGo(gi-1));
+document.getElementById('gnext').addEventListener('click', ()=>gGo(gi+1));
+gal.addEventListener('click', e=>{ if(e.target===gal || e.target.id==='galbody') closeGal(); });
+
+document.getElementById('enter').addEventListener('click', ()=>{
+  document.getElementById('intro').classList.add('gone');
+});
+
+/* deep link: ?b=2 opens slide, ?b=2&g=1 opens gallery */
+const q = new URLSearchParams(location.search);
+const b0 = parseInt(q.get('b')||'0',10);
+go(isNaN(b0)?0:b0);
+if(q.get('g')!==null){ document.getElementById('intro').classList.add('gone'); openGal(cur); }
+if(q.get('skip')!==null){ document.getElementById('intro').classList.add('gone'); }
+
+/* preload heroes */
+BOOTHS.forEach(b=>{ const im=new Image(); im.src=`img/heroes/hall-${b.key}.jpg`; });
+</script>
+</body>
+</html>
